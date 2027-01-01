@@ -20,6 +20,18 @@ static int pasteboardIsConcealed(void) {
 */
 import "C"
 
+import "os"
+
+func init() {
+	useUTF8Clipboard()
+}
+
+// The clipboard is read through pbpaste, which breaks accents and quotes unless the locale says UTF-8. A terminal
+// sets one; Spotlight, the Dock and Finder don't.
+func useUTF8Clipboard() {
+	os.Setenv("LC_CTYPE", "UTF-8")
+}
+
 // Reports whether the copy on the clipboard is marked as concealed or transient, as password managers mark theirs
 func clipboardIsConcealed() bool {
 	return C.pasteboardIsConcealed() != 0

@@ -87,6 +87,16 @@ You can see all supported target combinations with: `go tool dist list`
 
 The About dialog shows the version the app was built with. Releases take it from the git tag; for your own builds, pass it with `-ldflags "-X main.version=2.1.0"` (any text works). Without the flag the dialog says "Development build".
 
+### Install it on your Mac
+
+To open the app from Spotlight like any other, without a Terminal window, run this inside the folder (it needs `Go` and Apple's command line tools, which `xcode-select --install` adds):
+
+```bash
+./scripts/install-macos.sh
+```
+
+It builds the app and puts **Ctrl+C to Are.na** in your Applications folder. Press ⌘ Space and type "ctrl" to find it. To update it after changing the code, quit the app and run the command again. To uninstall it, drag it from Applications to the Trash.
+
 ### Publishing a release
 
 Releases are built and published by GitHub Actions. Versions follow [semantic versioning](https://semver.org/): bump the first number when users must change something, the second for new features, the third for fixes.

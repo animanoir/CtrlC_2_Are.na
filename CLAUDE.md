@@ -18,6 +18,7 @@ go test -run 'TestUnformatted/proper_name' -v . # one table case (spaces in case
 - Fyne needs cgo. On Linux, install `libgl1-mesa-dev xorg-dev` first. On Windows, build with `-ldflags="-H=windowsgui"` so no console window opens.
 - `layout_test.go` builds the whole UI headlessly with `fyne.io/fyne/v2/test` plus `keyring.MockInit()`. Use the same setup to measure `MinSize()`s when changing the layout: it needs no window and never touches the real keychain (launching the real binary does, and prompts if a token is saved).
 - `RENDER_DIR=/some/folder go test -run TestRenderStates .` renders both states in light and dark to PNGs in that folder (`render_test.go`, skipped otherwise). That is how to check the layout visually without launching the app.
+- `./scripts/install-macos.sh` builds a `.app` and installs it in `/Applications` (Spotlight finds it, no Terminal window). It doesn't need the `fyne` CLI, and it's for local use only: the signature is ad hoc, and the release workflow still ships the bare binary.
 - Cross-OS `go vet` fails on Fyne, so `clipboard_windows.go` can't be checked from macOS directly. Copy it into a scratch module whose `go.mod` requires `golang.org/x/sys`, add a stub `main`, and run `GOOS=windows go vet -C <dir> .`.
 - CI (`.github/workflows/build.yml`) only builds the three platforms; it does not run tests or `go vet`. Run them locally.
 
@@ -45,6 +46,9 @@ The About dialog shows `version` (`var version = "dev"` in `ctrlc2arena.go`). Ea
 - One goroutine started in `runGui` drains that channel and applies updates through `fyne.Do`. UI changes from background goroutines must go through this path (or `fyne.Do`), never directly.
 - Every new copy gets a number (`copyCount`) and goes to `handleCopy`, which runs the secret filter and the blank check first and then either calls `sendToArena` or, with the hold on, `pendingSends.hold` (`hold.go`): the copy's own goroutine waits out the hold, sending a `blockPending` tick each second, then sends. `undo()` closes the newest entry's cancel channel and `cancelAll()` (called from `ui.stop()`, so the auto-stop too) every one, which makes the goroutine send `blockCancelled` instead. The UI keeps the newest copy on the tile (`shownCopy`) and ignores updates from older ones except to count them. Esc is wired in `runGui`. `hold_test.go` drives the queue with a fast tick and fake senders.
 - `clipboardMonitoring` also owns the inactivity timer: a `time.Timer` reset on every new copy (sent, held back or failed), with a nil channel when the timer is off. When it fires, the goroutine calls the `onIdle` callback that `start()` passed, which `fyne.Do`s `ui.stopAfterIdle`; that goes through `ui.stop()` so the UI ends exactly as after a manual stop, then shows the note under Start. `listeningRun` is compared first so a timer from an earlier run can't stop a later one.
+
+**Clipboard encoding on macOS**
+- The clipboard library reads through `pbpaste`, which garbles anything outside ASCII when the locale isn't UTF-8. Apps opened from Spotlight, the Dock or Finder have no locale, so `clipboard_darwin.go` sets `LC_CTYPE` at startup. `go run .` from a terminal never shows the problem; `clipboard_darwin_test.go` covers it.
 
 **Text cleanup**
 - `unformatted()` runs before sending: `dehyphenated()` rejoins words split by a line-end hyphen, then all whitespace collapses to single spaces.
