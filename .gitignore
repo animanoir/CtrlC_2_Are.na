@@ -28,3 +28,6 @@ go.work.sum
 arena_settings.json
 # release build output
 dist/
+
+# misc
+.DS_Store
