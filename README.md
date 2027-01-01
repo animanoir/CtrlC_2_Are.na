@@ -8,6 +8,12 @@ Simple `Go` utility that monitors the Clipboard. Whenever you `Ctrl+C` it sends 
 
 You don't need `Go` or the source code to use the app. Download the ready-made executable for macOS, Windows or Linux from the [Releases page](https://github.com/animanoir/CtrlC_2_Are.na/releases/latest), unzip it and run it.
 
+### On a Mac
+
+1. Unzip the download and drag **Ctrl+C to Are.na** to your Applications folder.
+2. Open it from Spotlight: press ⌘ Space and type "ctrl".
+3. The first time, macOS says it "could not verify" the app, because it isn't signed with a paid Apple developer account. Press **Done**, open **System Settings → Privacy & Security**, scroll down to **Security** and press **Open Anyway**. Then confirm with **Open Anyway** once more. After that it opens normally.
+
 ## Things you need
 
 - An Are.na account.
@@ -41,7 +47,7 @@ The file contains just `{"slug":"your-channel"}`; the token is never in it.
 
 **To forget everything**, untick the checkbox and press "Start listening" once. The app removes the token from the password manager and deletes the settings file. You can also delete the keychain item by hand using the table above.
 
-**Upgrading from an older version:** earlier releases saved the token in plain text in a file called `arena_settings.json` next to the app. On first launch, the new version moves its contents into the storage described above and deletes that file. If the token can't be moved (for example, no keyring on Linux), the old file is left untouched so nothing is lost — delete it by hand once you've re-entered the token.
+**Upgrading from an older version:** earlier releases saved the token in plain text in a file called `arena_settings.json` next to the app. On first launch, the new version moves its contents into the storage described above and deletes that file. If the token can't be moved (for example, no keyring on Linux), the old file is left untouched so nothing is lost — delete it by hand once you've re-entered the token. On a Mac, the app in your Applications folder doesn't look for that file: if you're coming from a version older than 2.0.0, enter your token again and delete the file by hand.
 
 ## What gets sent
 
@@ -87,15 +93,15 @@ You can see all supported target combinations with: `go tool dist list`
 
 The About dialog shows the version the app was built with. Releases take it from the git tag; for your own builds, pass it with `-ldflags "-X main.version=2.1.0"` (any text works). Without the flag the dialog says "Development build".
 
-### Install it on your Mac
+### Install your own build on a Mac
 
-To open the app from Spotlight like any other, without a Terminal window, run this inside the folder (it needs `Go` and Apple's command line tools, which `xcode-select --install` adds):
+To build the app and put it in your Applications folder in one go, run this inside the folder (it needs `Go` and Apple's command line tools, which `xcode-select --install` adds):
 
 ```bash
 ./scripts/install-macos.sh
 ```
 
-It builds the app and puts **Ctrl+C to Are.na** in your Applications folder. Press ⌘ Space and type "ctrl" to find it. To update it after changing the code, quit the app and run the command again. To uninstall it, drag it from Applications to the Trash.
+To update it after changing the code, quit the app and run the command again. To uninstall it, drag **Ctrl+C to Are.na** from Applications to the Trash.
 
 ### Publishing a release
 

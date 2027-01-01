@@ -93,18 +93,30 @@ jobs:
             echo "VERSION=dev" >> "$GITHUB_ENV"
           fi
 
-      # One binary that runs on both Intel and Apple Silicon Macs
+      # One binary that runs on both Intel and Apple Silicon Macs. Without a deployment target it would ask for
+      # the macOS version of the build machine; 11 is the oldest that Go 1.24 supports. It's in the flags too
+      # because Go's build cache only notices those, and would reuse objects built for a newer macOS.
       - name: Build for macOS (universal)
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+          CGO_CFLAGS: "-O2 -g -mmacosx-version-min=11.0"
         run: |
           GOARCH=amd64 CGO_ENABLED=1 go build -ldflags="-s -w -X main.version=${{ env.VERSION }}" -o ctrl2arena-amd64
           GOARCH=arm64 CGO_ENABLED=1 go build -ldflags="-s -w -X main.version=${{ env.VERSION }}" -o ctrl2arena-arm64
           lipo -create ctrl2arena-amd64 ctrl2arena-arm64 -output ctrl2arena-macos-universal
           file ctrl2arena-macos-universal
 
+      # Zipped here because artifacts lose the executable bit, and changing the app afterwards would break its signature
+      - name: Package the macOS app
+        run: |
+          scripts/package-macos.sh ctrl2arena-macos-universal "${{ env.VERSION }}" package
+          codesign --verify --strict "package/Ctrl+C to Are.na.app"
+          ditto -c -k --norsrc --keepParent "package/Ctrl+C to Are.na.app" ctrl2arena-macos-universal.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: ctrl2arena-macos-universal
-          path: ctrl2arena-macos-universal
+          path: ctrl2arena-macos-universal.zip
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -120,12 +132,16 @@ jobs:
           path: artifacts
 
       # Zip each binary. Artifacts lose the executable bit, so it's restored first;
-      # zip keeps it, so the macOS and Linux files run straight after unzipping.
+      # zip keeps it, so the Linux file runs straight after unzipping. The macOS app comes zipped already.
       - name: Package binaries
         run: |
           mkdir dist
           for dir in artifacts/*/; do
             name=$(basename "$dir")
+            if [ -f "$dir/$name.zip" ]; then
+              cp "$dir/$name.zip" dist/
+              continue
+            fi
             chmod +x "$dir"/*
             (cd "$dir" && zip -j "../../dist/$name.zip" *)
           done

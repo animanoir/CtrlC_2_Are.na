@@ -18,13 +18,13 @@ go test -run 'TestUnformatted/proper_name' -v . # one table case (spaces in case
 - Fyne needs cgo. On Linux, install `libgl1-mesa-dev xorg-dev` first. On Windows, build with `-ldflags="-H=windowsgui"` so no console window opens.
 - `layout_test.go` builds the whole UI headlessly with `fyne.io/fyne/v2/test` plus `keyring.MockInit()`. Use the same setup to measure `MinSize()`s when changing the layout: it needs no window and never touches the real keychain (launching the real binary does, and prompts if a token is saved).
 - `RENDER_DIR=/some/folder go test -run TestRenderStates .` renders both states in light and dark to PNGs in that folder (`render_test.go`, skipped otherwise). That is how to check the layout visually without launching the app.
-- `./scripts/install-macos.sh` builds a `.app` and installs it in `/Applications` (Spotlight finds it, no Terminal window). It doesn't need the `fyne` CLI, and it's for local use only: the signature is ad hoc, and the release workflow still ships the bare binary.
+- `./scripts/install-macos.sh` builds a `.app` and installs it in `/Applications` (Spotlight finds it, no Terminal window). The bundle itself is made by `scripts/package-macos.sh`, which the release workflow uses too; neither needs the `fyne` CLI. The signature is ad hoc, so downloaded copies get the Gatekeeper warning the README explains.
 - Cross-OS `go vet` fails on Fyne, so `clipboard_windows.go` can't be checked from macOS directly. Copy it into a scratch module whose `go.mod` requires `golang.org/x/sys`, add a stub `main`, and run `GOOS=windows go vet -C <dir> .`.
 - CI (`.github/workflows/build.yml`) only builds the three platforms; it does not run tests or `go vet`. Run them locally.
 
 ## Releasing
 
-Pushing a `vX.Y.Z` tag builds Linux, Windows, and a macOS universal binary (amd64 + arm64 merged with `lipo`), zips them, and creates a GitHub release. The release notes are the `## vX.Y.Z` section of `CHANGELOG.md`; the workflow fails on purpose if that section is missing, so add it before tagging. Versions follow semver as described in the README.
+Pushing a `vX.Y.Z` tag builds Linux, Windows, and a macOS `.app` around a universal binary (amd64 + arm64 merged with `lipo`), zips them, and creates a GitHub release. The release notes are the `## vX.Y.Z` section of `CHANGELOG.md`; the workflow fails on purpose if that section is missing, so add it before tagging. Versions follow semver as described in the README.
 
 The About dialog shows `version` (`var version = "dev"` in `ctrlc2arena.go`). Each build job sets it with `-ldflags "-X main.version=$VERSION"`, where `VERSION` is the tag without its leading `v`, or `dev` on non-tag builds. Pass the same flag to a local `go build` to test the dialog's version line.
 

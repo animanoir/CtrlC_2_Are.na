@@ -2,6 +2,24 @@
 
 Each section's heading is a git tag. When that tag is pushed, the section becomes the notes of the GitHub release.
 
+## v2.2.0
+
+On a Mac, Ctrl+C to Are.na is now a regular app: it lives in your Applications folder, opens from Spotlight and no longer brings up a Terminal window. Windows and Linux work as before.
+
+- The macOS download is now an app with its own icon instead of a bare executable. Unzip it, drag **Ctrl+C to Are.na** to Applications, then press ⌘ Space and type "ctrl" to open it. It runs on both Intel and Apple Silicon Macs.
+- Accents, curly quotes and other non-English characters are read correctly when the app is opened from Spotlight, the Dock or Finder.
+- The app asks macOS not to slow it down while its window is out of sight, so it keeps up with what you copy.
+- If you work with the source code, `./scripts/install-macos.sh` builds the app and installs it in Applications.
+
+### Updating on a Mac
+
+- Your saved token, channel and settings carry over from 2.0.0 and later. You can delete the old `ctrl2arena-macos-universal` file.
+- The first time, macOS says it "could not verify" the app, because it isn't signed with a paid Apple developer account. Press **Done**, open **System Settings → Privacy & Security**, scroll down to **Security** and press **Open Anyway**. Then confirm with **Open Anyway** once more.
+
+### What the app does
+
+Ctrl+C to Are.na watches your clipboard while you read and adds every text you copy to the Are.na channel you choose, as a text block. Words split at the end of a line are joined again, copies from password managers and texts that look like a key or token aren't sent, listening stops by itself after 30 minutes without a copy, and an optional countdown lets you undo a copy before it's sent.
+
 ## v2.1.0
 
 Two safeguards against sending a secret by accident, listening that stops by itself, and an About dialog.
